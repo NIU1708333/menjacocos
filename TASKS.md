@@ -34,7 +34,7 @@ Objectiu: completar el joc amb els estats `ESPANTAT` i `TORNANT_A_CASA`, les est
 - [x] Tasca 2.1: Actualitzar el laberint de `app/laberint.py` amb 4 píndoles `o` i 4 posicions `F`, i acceptar el símbol `o` a `validar_laberint`. Test de GS-12 i tornar a passar GS-02 a GS-05. (RF-17, RF-03)
 - [x] Tasca 2.2: Afegir el paràmetre `nivell` a `GET /api/config` amb el càlcul de velocitats, `durada_espantat` i `punts_pindola`, i l'error 400. Tests de GS-13, GS-14 i GS-15, i tornar a passar GS-06. (RF-24, RF-25)
 - [x] Tasca 2.3: Crear `app/db.py` amb la connexió SQLite, la creació automàtica de `instance/menjacocos.db` i de la taula `puntuacions` (id, nom, punts, nivell, data), i la configuració `DATABASE` per als tests. (RNF-04, RNF-05)
-- [ ] Tasca 2.4: Implementar `POST /api/puntuacions` amb la validació i els missatges d'error en l'ordre especificat. Tests de GS-16, GS-17 i GS-18. (RF-28, RF-29)
+- [x] Tasca 2.4: Implementar `POST /api/puntuacions` amb la validació i els missatges d'error en l'ordre especificat. Tests de GS-16, GS-17 i GS-18. (RF-28, RF-29)
 - [ ] Tasca 2.5: Implementar `GET /api/puntuacions` amb el Top 10 ordenat per punts i data. Tests de GS-19 i GS-20. (RF-30)
 
 **Frontend**
