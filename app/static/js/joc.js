@@ -20,6 +20,7 @@ let mapa = [];
 let estat = estatPartida.PREPARADA;
 let punts = 0;
 let vides = 3;
+let nivell = 1;
 let ultimTemps = 0;
 let jugador = null;
 let fantasmes = [];
@@ -44,6 +45,13 @@ function menjarPunt() {
   if (casella === ".") {
     mapa[jugador.fila][jugador.columna] = " ";
     punts += config.punts_punt;
+    actualitzarHud(punts, vides);
+    if (comptarPunts(mapa) === 0) {
+      estat = estatPartida.VICTORIA;
+    }
+  } else if (casella === "o") {
+    mapa[jugador.fila][jugador.columna] = " ";
+    punts += config.punts_pindola;
     actualitzarHud(punts, vides);
     if (comptarPunts(mapa) === 0) {
       estat = estatPartida.VICTORIA;
@@ -138,7 +146,7 @@ function bucle(temps) {
 
 async function iniciar() {
   const dadesLaberint = await obtenirLaberint();
-  config = await obtenirConfig();
+  config = await obtenirConfig(nivell);
   mapa = crearMapa(dadesLaberint.files);
   canvas.width = dadesLaberint.amplada * MIDA_CASELLA;
   canvas.height = dadesLaberint.alcada * MIDA_CASELLA;

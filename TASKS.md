@@ -38,7 +38,7 @@ Objectiu: completar el joc amb els estats `ESPANTAT` i `TORNANT_A_CASA`, les est
 - [x] Tasca 2.5: Implementar `GET /api/puntuacions` amb el Top 10 ordenat per punts i data. Tests de GS-19 i GS-20. (RF-30)
 
 **Frontend**
-- [ ] Tasca 2.6: Llegir els paràmetres del nivell des de `/api/config?nivell=<n>` a `api.js` i `joc.js`, i dibuixar les píndoles al canvas. (RF-17, RF-24)
+- [x] Tasca 2.6: Llegir els paràmetres del nivell des de `/api/config?nivell=<n>` a `api.js` i `joc.js`, i dibuixar les píndoles al canvas. (RF-17, RF-24)
 - [ ] Tasca 2.7: Afegir a `fantasma.js` l'estat `ESPANTAT` (subestats `BLAU` i `PARPELLEJANT`): activació en menjar una píndola, +50 punts, meitat de velocitat, direcció aleatòria i tornada al mode global. Verificar GS-21. (RF-18, RF-19)
 - [ ] Tasca 2.8: Afegir l'estat `TORNANT_A_CASA`: menjar fantasmes espantats amb 200/400/800/1600 punts, dibuixar només els ulls i tornar a la casa al doble de velocitat. Verificar GS-22. (RF-20, RF-21)
 - [ ] Tasca 2.9: Afegir els fantasmes blau i taronja i les estratègies de persecució i cantonades de la taula de RF-22 per als 4 fantasmes. Verificar GS-23. (RF-22)

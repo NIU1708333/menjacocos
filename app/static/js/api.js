@@ -3,7 +3,7 @@ export async function obtenirLaberint() {
   return resposta.json();
 }
 
-export async function obtenirConfig() {
-  const resposta = await fetch("/api/config");
+export async function obtenirConfig(nivell = 1) {
+  const resposta = await fetch(`/api/config?nivell=${nivell}`);
   return resposta.json();
 }
