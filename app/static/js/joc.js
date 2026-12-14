@@ -11,6 +11,7 @@ const botoComencar = document.getElementById("btn-comencar");
 const estatPartida = {
   PREPARADA: "PREPARADA",
   EN_CURS: "EN_CURS",
+  NIVELL_SUPERAT: "NIVELL_SUPERAT",
   GAME_OVER: "GAME_OVER",
   VICTORIA: "VICTORIA",
 };
@@ -27,6 +28,7 @@ let fantasmes = [];
 let modeGlobal = "DISPERSIO";
 let tempsMode = 0;
 let posicioInicialJugador = { fila: 1, columna: 1 };
+let tempsNivellSuperat = 0;
 
 function trobarJugador(mapaActual) {
   for (let fila = 0; fila < mapaActual.length; fila += 1) {
@@ -45,17 +47,19 @@ function menjarPunt() {
   if (casella === ".") {
     mapa[jugador.fila][jugador.columna] = " ";
     punts += config.punts_punt;
-    actualitzarHud(punts, vides);
+    actualitzarHud(punts, vides, nivell);
     if (comptarPunts(mapa) === 0) {
-      estat = estatPartida.VICTORIA;
+      estat = estatPartida.NIVELL_SUPERAT;
+      tempsNivellSuperat = 0;
     }
   } else if (casella === "o") {
     mapa[jugador.fila][jugador.columna] = " ";
     punts += config.punts_pindola;
     espantarFantasmes(fantasmes, config.durada_espantat);
-    actualitzarHud(punts, vides);
+    actualitzarHud(punts, vides, nivell);
     if (comptarPunts(mapa) === 0) {
-      estat = estatPartida.VICTORIA;
+      estat = estatPartida.NIVELL_SUPERAT;
+      tempsNivellSuperat = 0;
     }
   }
 }
@@ -80,11 +84,11 @@ function comprovarCollisions() {
     if (fantasma.fila === jugador.fila && fantasma.columna === jugador.columna) {
       if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) {
         punts += menjarFantasma(fantasma);
-        actualitzarHud(punts, vides);
+        actualitzarHud(punts, vides, nivell);
         return;
       }
       vides -= 1;
-      actualitzarHud(punts, vides);
+      actualitzarHud(punts, vides, nivell);
       if (vides <= 0) {
         estat = estatPartida.GAME_OVER;
       } else {
@@ -108,6 +112,8 @@ function dibuixar() {
     dibuixarMissatge("GAME OVER");
   } else if (estat === estatPartida.VICTORIA) {
     dibuixarMissatge("HAS GUANYAT!");
+  } else if (estat === estatPartida.NIVELL_SUPERAT) {
+    dibuixarMissatge("NIVELL SUPERAT!");
   }
 }
 
@@ -123,7 +129,20 @@ function dibuixarMissatge(text) {
   ctx.fillText(`Puntuació final: ${punts}`, canvas.width / 2, canvas.height / 2 + 34);
 }
 
+async function passarNivell() {
+  nivell += 1;
+  await iniciarNivell(false);
+  estat = estatPartida.EN_CURS;
+}
+
 function actualitzar(delta) {
+  if (estat === estatPartida.NIVELL_SUPERAT) {
+    tempsNivellSuperat += delta;
+    if (tempsNivellSuperat >= 2) {
+      passarNivell();
+    }
+    return;
+  }
   if (estat !== estatPartida.EN_CURS || !jugador) {
     return;
   }
@@ -151,7 +170,7 @@ function bucle(temps) {
   requestAnimationFrame(bucle);
 }
 
-async function iniciar() {
+async function iniciarNivell(reiniciarMarcador) {
   const dadesLaberint = await obtenirLaberint();
   config = await obtenirConfig(nivell);
   mapa = crearMapa(dadesLaberint.files);
@@ -164,12 +183,18 @@ async function iniciar() {
   fantasmes = crearFantasmes(posicionsFantasmes, config.velocitat_fantasma);
   modeGlobal = "DISPERSIO";
   tempsMode = 0;
-  punts = 0;
-  vides = config.vides_inicials;
+  if (reiniciarMarcador) {
+    punts = 0;
+    vides = config.vides_inicials;
+  }
   estat = estatPartida.PREPARADA;
   comptarPunts(mapa);
-  actualitzarHud(punts, vides);
+  actualitzarHud(punts, vides, nivell);
   dibuixar();
+}
+
+async function iniciar() {
+  await iniciarNivell(true);
   requestAnimationFrame((temps) => {
     ultimTemps = temps;
     requestAnimationFrame(bucle);

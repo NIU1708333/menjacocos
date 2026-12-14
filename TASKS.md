@@ -42,7 +42,7 @@ Objectiu: completar el joc amb els estats `ESPANTAT` i `TORNANT_A_CASA`, les est
 - [x] Tasca 2.7: Afegir a `fantasma.js` l'estat `ESPANTAT` (subestats `BLAU` i `PARPELLEJANT`): activació en menjar una píndola, +50 punts, meitat de velocitat, direcció aleatòria i tornada al mode global. Verificar GS-21. (RF-18, RF-19)
 - [x] Tasca 2.8: Afegir l'estat `TORNANT_A_CASA`: menjar fantasmes espantats amb 200/400/800/1600 punts, dibuixar només els ulls i tornar a la casa al doble de velocitat. Verificar GS-22. (RF-20, RF-21)
 - [x] Tasca 2.9: Afegir els fantasmes blau i taronja i les estratègies de persecució i cantonades de la taula de RF-22 per als 4 fantasmes. Verificar GS-23. (RF-22)
-- [ ] Tasca 2.10: Implementar el pas de nivell (`NIVELL SUPERAT!`, recàrrega del laberint, paràmetres del nou nivell) i mostrar `NIVELL: <n>` a la capçalera. Verificar GS-24. (RF-23)
+- [x] Tasca 2.10: Implementar el pas de nivell (`NIVELL SUPERAT!`, recàrrega del laberint, paràmetres del nou nivell) i mostrar `NIVELL: <n>` a la capçalera. Verificar GS-24. (RF-23)
 - [ ] Tasca 2.11: Implementar la pausa (tecla `P` i botó `Pausa`, temporitzadors aturats) i el botó `Reiniciar`. Verificar GS-25. (RF-26, RF-27)
 - [ ] Tasca 2.12: Mostrar el rànquing al panell lateral en carregar la pàgina i el formulari de nom en acabar la partida, amb la crida a `POST /api/puntuacions` i els missatges d'error. Verificar GS-26. (RF-31)
 - [ ] Tasca 2.13: Executar `python3 -m pytest tests -v`, comprovar que passen tots els escenaris `[pytest]` (GS-01 a GS-06 i GS-12 a GS-20) i llistar els passos per verificar manualment GS-21 a GS-26.
