@@ -33,6 +33,7 @@ let tempsMode = 0;
 let posicioInicialJugador = { fila: 1, columna: 1 };
 let tempsNivellSuperat = 0;
 let estatAbansPausa = estatPartida.EN_CURS;
+let canviantNivell = false;
 
 function trobarJugador(mapaActual) {
   for (let fila = 0; fila < mapaActual.length; fila += 1) {
@@ -113,32 +114,40 @@ function dibuixar() {
     dibuixarJugador(ctx, jugador);
   }
   if (estat === estatPartida.PAUSA) {
-    dibuixarMissatge("PAUSA");
+    dibuixarMissatge("PAUSA", false);
   } else if (estat === estatPartida.GAME_OVER) {
-    dibuixarMissatge("GAME OVER");
+    dibuixarMissatge("GAME OVER", true);
   } else if (estat === estatPartida.VICTORIA) {
-    dibuixarMissatge("HAS GUANYAT!");
+    dibuixarMissatge("HAS GUANYAT!", true);
   } else if (estat === estatPartida.NIVELL_SUPERAT) {
-    dibuixarMissatge("NIVELL SUPERAT!");
+    dibuixarMissatge("NIVELL SUPERAT!", false);
   }
 }
 
-function dibuixarMissatge(text) {
+function dibuixarMissatge(text, ambPuntuacio) {
   ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
   ctx.fillRect(0, canvas.height / 2 - 55, canvas.width, 110);
   ctx.fillStyle = "#ffd60a";
   ctx.font = "bold 36px Arial";
   ctx.textAlign = "center";
   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 20px Arial";
-  ctx.fillText(`Puntuació final: ${punts}`, canvas.width / 2, canvas.height / 2 + 34);
+  if (ambPuntuacio) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText(`Puntuació final: ${punts}`, canvas.width / 2, canvas.height / 2 + 34);
+  }
 }
 
 async function passarNivell() {
+  // Evita cridar-la a cada fotograma mentre es carrega el nivell (només un +1 per nivell superat).
+  if (canviantNivell) {
+    return;
+  }
+  canviantNivell = true;
   nivell += 1;
   await iniciarNivell(false);
   estat = estatPartida.EN_CURS;
+  canviantNivell = false;
 }
 
 function actualitzar(delta) {
