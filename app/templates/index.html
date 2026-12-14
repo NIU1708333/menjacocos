@@ -4,8 +4,39 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MenjaCocos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estil.css') }}">
   </head>
   <body>
-    <canvas id="joc"></canvas>
+    <div class="contenidor">
+      <header class="capcalera">
+        <div class="marca">MenjaCocos</div>
+        <div class="indicadors">
+          <span id="punts">PUNTS: 0</span>
+          <span id="vides">VIDES: 3</span>
+        </div>
+      </header>
+      <main class="principal">
+        <section class="zona-joc">
+          <canvas id="joc" width="456" height="504"></canvas>
+        </section>
+        <aside class="panell">
+          <h2>Controls</h2>
+          <p>Fletxes: moure el jugador</p>
+          <p>P: pausar / reprendre</p>
+          <button id="btn-comencar" type="button">Començar</button>
+          <button id="btn-pausa" type="button">Pausa</button>
+          <button id="btn-reiniciar" type="button">Reiniciar</button>
+          <h2>Rànquing Top 10</h2>
+          <ol id="ranquing"></ol>
+          <div id="formulari-puntuacio" class="ocult">
+            <label for="nom-jugador">Nom:</label>
+            <input id="nom-jugador" type="text" maxlength="12" autocomplete="off">
+            <button id="btn-desar" type="button">Desar</button>
+            <p id="error-puntuacio" class="error"></p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="{{ url_for('static', filename='js/joc.js') }}"></script>
   </body>
 </html>
