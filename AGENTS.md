@@ -44,7 +44,7 @@ tests/                 conftest.py i test_*.py
 3. Executa ÚNICAMENT aquesta tasca. No avancis feina de tasques posteriors.
 4. Verifica-la amb els requisits i escenaris Gherkin indicats a la tasca i executa `python3 -m pytest tests`.
 5. Si tots els tests passen, canvia-la a `[x]`. Si falla després de 3 intents de correcció, atura't i explica l'error.
-6. Mostra un resum del que has fet, atura't i demana confirmació abans de passar a la següent tasca.
+6. Quan una tasca estigui a [x] i tots els tests passin, fes-ne el commit amb `git add .` i `git commit -m "feat: Tasca X.Y completada"` i continua amb la següent tasca del lot indicat per l'usuari. Atura't en acabar el lot o si un test falla.
 
 ## Restriccions de Desenvolupament
 - No instal·lis cap dependència que no sigui a `requirements.txt`. Cap llibreria ni framework al frontend (ni jQuery, ni Phaser, ni React) i cap CDN.
@@ -52,4 +52,4 @@ tests/                 conftest.py i test_*.py
 - No utilitzis cap ORM (SQLAlchemy, etc.): només `sqlite3`.
 - Només pots crear o modificar fitxers a `app/`, `tests/` i `instance/`, i l'estat de les tasques a `TASKS.md`.
 - No modifiquis mai `SPECIFICATIONS.md`, `AGENTS.md`, `requirements.txt` ni `.devcontainer/`.
-- No facis cap commit ni cap altra comanda `git`: els commits els fa l'equip.
+ - Només pots utilitzar `git add` i `git commit`. Mai `git push`, `git reset`, `git checkout` ni cap altra comanda git.
