@@ -98,12 +98,15 @@ function dibuixar() {
 }
 
 function dibuixarMissatge(text) {
-  ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-  ctx.fillRect(0, canvas.height / 2 - 40, canvas.width, 80);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+  ctx.fillRect(0, canvas.height / 2 - 55, canvas.width, 110);
   ctx.fillStyle = "#ffd60a";
   ctx.font = "bold 36px Arial";
   ctx.textAlign = "center";
-  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 10);
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 20px Arial";
+  ctx.fillText(`Puntuació final: ${punts}`, canvas.width / 2, canvas.height / 2 + 34);
 }
 
 function actualitzar(delta) {

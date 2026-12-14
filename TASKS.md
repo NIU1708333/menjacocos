@@ -22,7 +22,7 @@ Objectiu: una partida jugable d'un sol laberint amb 2 fantasmes (estats `A_CASA`
 - [x] Tasca 1.9: Menjar punts i actualitzar la capçalera des de `hud.js`. Verificar GS-08. (RF-10, RF-06)
 - [x] Tasca 1.10: Crear `fantasma.js` amb la màquina d'estats `A_CASA` → `DISPERSIO` ⇄ `PERSECUCIO` del diagrama 3.1, el mode global (7 s / 20 s), la sortida escalonada i l'elecció de direcció a les interseccions, per als fantasmes vermell i rosa. Verificar GS-09. (RF-11, RF-12, RF-13, RF-14)
 - [x] Tasca 1.11: Detectar la col·lisió jugador-fantasma, restar vides i reiniciar posicions. Verificar GS-10. (RF-15)
-- [ ] Tasca 1.12: Mostrar al canvas les pantalles `GAME OVER` i `HAS GUANYAT!` amb la puntuació final. Verificar GS-11. (RF-16)
+- [x] Tasca 1.12: Mostrar al canvas les pantalles `GAME OVER` i `HAS GUANYAT!` amb la puntuació final. Verificar GS-11. (RF-16)
 - [ ] Tasca 1.13: Executar `python3 -m pytest tests -v`, comprovar que passen GS-01 a GS-06 i llistar els passos per verificar manualment GS-07 a GS-11.
 
 ## Increment 2: Píndoles, 4 fantasmes, nivells, pausa i rànquing
