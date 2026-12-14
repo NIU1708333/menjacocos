@@ -9,6 +9,10 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
+    from . import db
+
+    db.init_app(app)
+
     from .rutes import bp
 
     app.register_blueprint(bp)
