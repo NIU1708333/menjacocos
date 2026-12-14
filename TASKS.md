@@ -10,7 +10,7 @@ Objectiu: una partida jugable d'un sol laberint amb 2 fantasmes (estats `A_CASA`
 
 **Backend**
 - [x] Tasca 1.1: Crear l'estructura del projecte (`app/`, `app/templates/`, `app/static/css/`, `app/static/js/`, `tests/`), la funció `create_app(config=None)` a `app/__init__.py`, la ruta `GET /` amb una plantilla `index.html` mínima que contingui `<canvas id="joc">`, i `tests/conftest.py` amb les fixtures `app` i `client`. Test de GS-01. (RF-01, RNF-03)
-- [ ] Tasca 1.2: Crear `app/laberint.py` amb el laberint del nivell 1 (19 columnes × 21 files, 2 posicions `F`, sense píndoles) i la funció `validar_laberint(files)` que retorna la llista d'errors. Tests de GS-03 i GS-04. (RF-03)
+- [x] Tasca 1.2: Crear `app/laberint.py` amb el laberint del nivell 1 (19 columnes × 21 files, 2 posicions `F`, sense píndoles) i la funció `validar_laberint(files)` que retorna la llista d'errors. Tests de GS-03 i GS-04. (RF-03)
 - [ ] Tasca 1.3: Implementar `GET /api/laberint`, que valida el laberint abans de servir-lo i retorna l'error 500 si no és vàlid. Tests de GS-02 i GS-05. (RF-02, RF-04)
 - [ ] Tasca 1.4: Crear `app/config_joc.py` amb els paràmetres del joc i implementar `GET /api/config`. Test de GS-06. (RF-05)
 
