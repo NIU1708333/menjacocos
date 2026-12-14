@@ -1,5 +1,6 @@
 import { obtenirConfig, obtenirLaberint } from "./api.js";
 import { MIDA_CASELLA, comptarPunts, crearMapa, dibuixarLaberint } from "./laberint.js";
+import { crearJugador, dibuixarJugador, establirDireccio, moureJugador } from "./jugador.js";
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
@@ -20,6 +21,19 @@ let estat = estatPartida.PREPARADA;
 let punts = 0;
 let vides = 3;
 let ultimTemps = 0;
+let jugador = null;
+
+function trobarJugador(mapaActual) {
+  for (let fila = 0; fila < mapaActual.length; fila += 1) {
+    for (let columna = 0; columna < mapaActual[fila].length; columna += 1) {
+      if (mapaActual[fila][columna] === "P") {
+        mapaActual[fila][columna] = " ";
+        return { fila, columna };
+      }
+    }
+  }
+  return { fila: 1, columna: 1 };
+}
 
 function actualitzarCapcalera() {
   textPunts.textContent = `PUNTS: ${punts}`;
@@ -31,6 +45,9 @@ function dibuixar() {
     return;
   }
   dibuixarLaberint(ctx, mapa);
+  if (jugador) {
+    dibuixarJugador(ctx, jugador);
+  }
   if (estat === estatPartida.GAME_OVER) {
     dibuixarMissatge("GAME OVER");
   } else if (estat === estatPartida.VICTORIA) {
@@ -48,9 +65,10 @@ function dibuixarMissatge(text) {
 }
 
 function actualitzar(delta) {
-  if (estat !== estatPartida.EN_CURS) {
+  if (estat !== estatPartida.EN_CURS || !jugador) {
     return;
   }
+  moureJugador(jugador, mapa, delta);
 }
 
 function bucle(temps) {
@@ -67,6 +85,8 @@ async function iniciar() {
   mapa = crearMapa(dadesLaberint.files);
   canvas.width = dadesLaberint.amplada * MIDA_CASELLA;
   canvas.height = dadesLaberint.alcada * MIDA_CASELLA;
+  const posicio = trobarJugador(mapa);
+  jugador = crearJugador(posicio.fila, posicio.columna, config.velocitat_jugador);
   punts = 0;
   vides = config.vides_inicials;
   estat = estatPartida.PREPARADA;
@@ -78,6 +98,15 @@ async function iniciar() {
     requestAnimationFrame(bucle);
   });
 }
+
+document.addEventListener("keydown", (event) => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    event.preventDefault();
+    if (jugador && estat === estatPartida.EN_CURS) {
+      establirDireccio(jugador, event.key);
+    }
+  }
+});
 
 botoComencar.addEventListener("click", () => {
   if (estat === estatPartida.PREPARADA) {
