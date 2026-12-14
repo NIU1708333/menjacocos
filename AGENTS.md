@@ -53,3 +53,4 @@ tests/                 conftest.py i test_*.py
 - Només pots crear o modificar fitxers a `app/`, `tests/` i `instance/`, i l'estat de les tasques a `TASKS.md`.
 - No modifiquis mai `SPECIFICATIONS.md`, `AGENTS.md`, `requirements.txt` ni `.devcontainer/`.
  - Només pots utilitzar `git add` i `git commit`. Mai `git push`, `git reset`, `git checkout` ni cap altra comanda git.
+ - No modifiquis mai la configuració de git (`git config`): fes els commits amb l'usuari ja configurat.
