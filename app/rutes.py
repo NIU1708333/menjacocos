@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, render_template
 
+from .config_joc import obtenir_config
 from .laberint import LABERINT_NIVELL_1, validar_laberint
 
 bp = Blueprint("rutes", __name__)
@@ -24,3 +25,8 @@ def obtenir_laberint():
             "files": files,
         }
     )
+
+
+@bp.get("/api/config")
+def obtenir_config_joc():
+    return jsonify(obtenir_config())
