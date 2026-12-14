@@ -2,7 +2,7 @@ import { obtenirConfig, obtenirLaberint } from "./api.js";
 import { actualitzarHud } from "./hud.js";
 import { MIDA_CASELLA, comptarPunts, crearMapa, dibuixarLaberint } from "./laberint.js";
 import { crearJugador, dibuixarJugador, establirDireccio, moureJugador } from "./jugador.js";
-import { ESTAT_FANTASMA, actualitzarModeGlobal, crearFantasmes, dibuixarFantasmes, moureFantasmes, reiniciarFantasmes, sincronitzarModeFantasmes, trobarPosicionsFantasmes } from "./fantasma.js";
+import { ESTAT_FANTASMA, actualitzarModeGlobal, actualitzarTempsEspantat, crearFantasmes, dibuixarFantasmes, espantarFantasmes, moureFantasmes, reiniciarFantasmes, sincronitzarModeFantasmes, trobarPosicionsFantasmes } from "./fantasma.js";
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
@@ -52,6 +52,7 @@ function menjarPunt() {
   } else if (casella === "o") {
     mapa[jugador.fila][jugador.columna] = " ";
     punts += config.punts_pindola;
+    espantarFantasmes(fantasmes, config.durada_espantat);
     actualitzarHud(punts, vides);
     if (comptarPunts(mapa) === 0) {
       estat = estatPartida.VICTORIA;
@@ -132,6 +133,7 @@ function actualitzar(delta) {
   } else {
     tempsMode = canvi.tempsMode;
   }
+  actualitzarTempsEspantat(fantasmes, delta, modeGlobal);
   moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, config);
   comprovarCollisions();
 }

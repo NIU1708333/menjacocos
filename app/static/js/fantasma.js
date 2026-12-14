@@ -17,6 +17,11 @@ export const ESTAT_FANTASMA = {
   TORNANT_A_CASA: "TORNANT_A_CASA",
 };
 
+export const SUBESTAT_ESPANTAT = {
+  BLAU: "BLAU",
+  PARPELLEJANT: "PARPELLEJANT",
+};
+
 function centreCasella(fila, columna) {
   return {
     x: columna * MIDA_CASELLA + MIDA_CASELLA / 2,
@@ -41,6 +46,8 @@ export function crearFantasmes(posicions, velocitat) {
   const definicions = [
     { nom: "vermell", color: "#ff3b30", cantonada: { fila: 1, columna: 17 }, tempsSortida: 0 },
     { nom: "rosa", color: "#ff9ecf", cantonada: { fila: 1, columna: 1 }, tempsSortida: 3 },
+    { nom: "blau", color: "#40c9ff", cantonada: { fila: 19, columna: 17 }, tempsSortida: 6 },
+    { nom: "taronja", color: "#ff9f1c", cantonada: { fila: 19, columna: 1 }, tempsSortida: 9 },
   ];
   return definicions.map((def, index) => {
     const pos = posicions[index] || posicions[0] || { fila: 9, columna: 9 };
@@ -57,6 +64,9 @@ export function crearFantasmes(posicions, velocitat) {
       estat: ESTAT_FANTASMA.A_CASA,
       velocitatBase: velocitat,
       tempsSortidaRestant: def.tempsSortida,
+      tempsEspantatRestant: 0,
+      subestatEspantat: SUBESTAT_ESPANTAT.BLAU,
+      parpelleig: 0,
     };
   });
 }
@@ -71,6 +81,40 @@ export function reiniciarFantasmes(fantasmes) {
     fantasma.direccio = "esquerra";
     fantasma.estat = ESTAT_FANTASMA.A_CASA;
     fantasma.tempsSortidaRestant = fantasma.tempsSortida;
+    fantasma.tempsEspantatRestant = 0;
+    fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
+  }
+}
+
+export function espantarFantasmes(fantasmes, durada, invertir = true) {
+  for (const fantasma of fantasmes) {
+    if (fantasma.estat !== ESTAT_FANTASMA.DISPERSIO && fantasma.estat !== ESTAT_FANTASMA.PERSECUCIO) {
+      continue;
+    }
+    fantasma.estat = ESTAT_FANTASMA.ESPANTAT;
+    fantasma.tempsEspantatRestant = durada;
+    fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
+    fantasma.parpelleig = 0;
+    if (invertir) {
+      fantasma.direccio = OPOSADA[fantasma.direccio] || fantasma.direccio;
+    }
+  }
+}
+
+export function actualitzarTempsEspantat(fantasmes, delta, modeGlobal) {
+  for (const fantasma of fantasmes) {
+    if (fantasma.estat !== ESTAT_FANTASMA.ESPANTAT) {
+      continue;
+    }
+    fantasma.tempsEspantatRestant = Math.max(0, fantasma.tempsEspantatRestant - delta);
+    fantasma.parpelleig += delta;
+    if (fantasma.tempsEspantatRestant <= 2) {
+      fantasma.subestatEspantat = SUBESTAT_ESPANTAT.PARPELLEJANT;
+    }
+    if (fantasma.tempsEspantatRestant <= 0) {
+      fantasma.estat = modeGlobal === "PERSECUCIO" ? ESTAT_FANTASMA.PERSECUCIO : ESTAT_FANTASMA.DISPERSIO;
+      fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
+    }
   }
 }
 
@@ -114,6 +158,9 @@ function escollirDireccio(mapa, fantasma, objectiu) {
   if (opcions.length === 0) {
     return fantasma.direccio;
   }
+  if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) {
+    return opcions[Math.floor(Math.random() * opcions.length)];
+  }
   if (opcions.length > 1 && fantasma.direccio) {
     const senseEnrere = opcions.filter((nom) => nom !== OPOSADA[fantasma.direccio]);
     if (senseEnrere.length > 0) {
@@ -138,9 +185,6 @@ function escollirDireccio(mapa, fantasma, objectiu) {
 function objectiuFantasma(fantasma, modeGlobal, jugador) {
   if (fantasma.estat === ESTAT_FANTASMA.PERSECUCIO) {
     return { fila: jugador.fila, columna: jugador.columna };
-  }
-  if (fantasma.estat === ESTAT_FANTASMA.DISPERSIO) {
-    return fantasma.cantonada;
   }
   return fantasma.cantonada;
 }
@@ -182,7 +226,8 @@ export function moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, conf
     if (!dir) {
       continue;
     }
-    const pas = fantasma.velocitatBase * MIDA_CASELLA * delta;
+    const factorVelocitat = fantasma.estat === ESTAT_FANTASMA.ESPANTAT ? 0.5 : 1;
+    const pas = fantasma.velocitatBase * factorVelocitat * MIDA_CASELLA * delta;
     fantasma.x += dir.columna * pas;
     fantasma.y += dir.fila * pas;
 
@@ -213,29 +258,49 @@ export function sincronitzarModeFantasmes(fantasmes, modeGlobal) {
   }
 }
 
+function dibuixarCosFantasma(ctx, fantasma, color) {
+  const r = MIDA_CASELLA * 0.42;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(fantasma.x, fantasma.y - 2, r, Math.PI, 0);
+  ctx.lineTo(fantasma.x + r, fantasma.y + r);
+  ctx.lineTo(fantasma.x + r * 0.4, fantasma.y + r * 0.6);
+  ctx.lineTo(fantasma.x, fantasma.y + r);
+  ctx.lineTo(fantasma.x - r * 0.4, fantasma.y + r * 0.6);
+  ctx.lineTo(fantasma.x - r, fantasma.y + r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function dibuixarUlls(ctx, fantasma) {
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(fantasma.x - 4, fantasma.y - 4, 3, 0, Math.PI * 2);
+  ctx.arc(fantasma.x + 4, fantasma.y - 4, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#1a1a8a";
+  ctx.beginPath();
+  ctx.arc(fantasma.x - 3, fantasma.y - 4, 1.5, 0, Math.PI * 2);
+  ctx.arc(fantasma.x + 5, fantasma.y - 4, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export function dibuixarFantasmes(ctx, fantasmes) {
   for (const fantasma of fantasmes) {
-    const r = MIDA_CASELLA * 0.42;
-    ctx.fillStyle = fantasma.color;
-    ctx.beginPath();
-    ctx.arc(fantasma.x, fantasma.y - 2, r, Math.PI, 0);
-    ctx.lineTo(fantasma.x + r, fantasma.y + r);
-    ctx.lineTo(fantasma.x + r * 0.4, fantasma.y + r * 0.6);
-    ctx.lineTo(fantasma.x, fantasma.y + r);
-    ctx.lineTo(fantasma.x - r * 0.4, fantasma.y + r * 0.6);
-    ctx.lineTo(fantasma.x - r, fantasma.y + r);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(fantasma.x - 4, fantasma.y - 4, 3, 0, Math.PI * 2);
-    ctx.arc(fantasma.x + 4, fantasma.y - 4, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#1a1a8a";
-    ctx.beginPath();
-    ctx.arc(fantasma.x - 3, fantasma.y - 4, 1.5, 0, Math.PI * 2);
-    ctx.arc(fantasma.x + 5, fantasma.y - 4, 1.5, 0, Math.PI * 2);
-    ctx.fill();
+    if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) {
+      let color = "#2b6bff";
+      if (fantasma.subestatEspantat === SUBESTAT_ESPANTAT.PARPELLEJANT) {
+        color = Math.floor(fantasma.parpelleig * 5) % 2 === 0 ? "#2b6bff" : "#ffffff";
+      }
+      dibuixarCosFantasma(ctx, fantasma, color);
+      dibuixarUlls(ctx, fantasma);
+      continue;
+    }
+    if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA) {
+      dibuixarUlls(ctx, fantasma);
+      continue;
+    }
+    dibuixarCosFantasma(ctx, fantasma, fantasma.color);
+    dibuixarUlls(ctx, fantasma);
   }
 }
