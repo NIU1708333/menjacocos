@@ -57,3 +57,44 @@ def test_gs18_punts_no_valids(client):
         assert resposta.get_json() == {
             "error": "Els punts han de ser un enter positiu múltiple de 10"
         }
+
+
+def test_gs19_top_10_ordenat(client, app):
+    from app.db import obtenir_connexio
+
+    with app.app_context():
+        db = obtenir_connexio()
+        for i in range(1, 13):
+            db.execute(
+                "INSERT INTO puntuacions (nom, punts, nivell, data) VALUES (?, ?, ?, ?)",
+                (f"Jugador{i}", i * 100, 1, f"2026-01-01T00:00:{i:02d}"),
+            )
+        db.commit()
+
+    resposta = client.get("/api/puntuacions")
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert len(dades) == 10
+    assert dades[0]["punts"] == 1200
+    assert dades[-1]["punts"] == 300
+
+
+def test_gs20_empat_de_punts(client, app):
+    from app.db import obtenir_connexio
+
+    with app.app_context():
+        db = obtenir_connexio()
+        db.execute(
+            "INSERT INTO puntuacions (nom, punts, nivell, data) VALUES (?, ?, ?, ?)",
+            ("Anna", 500, 1, "2026-01-01T00:00:01"),
+        )
+        db.execute(
+            "INSERT INTO puntuacions (nom, punts, nivell, data) VALUES (?, ?, ?, ?)",
+            ("Pau", 500, 1, "2026-01-01T00:00:02"),
+        )
+        db.commit()
+
+    resposta = client.get("/api/puntuacions")
+    dades = resposta.get_json()
+    noms = [entry["nom"] for entry in dades]
+    assert noms.index("Anna") < noms.index("Pau")
