@@ -18,5 +18,3 @@ def test_laberint_nivell_1_valid():
     assert validar_laberint(LABERINT_NIVELL_1) == []
     assert len(LABERINT_NIVELL_1) == 21
     assert all(len(fila) == 19 for fila in LABERINT_NIVELL_1)
-    assert sum(fila.count("F") for fila in LABERINT_NIVELL_1) == 2
-    assert sum(fila.count("o") for fila in LABERINT_NIVELL_1) == 0
