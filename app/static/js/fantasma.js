@@ -22,6 +22,41 @@ export const SUBESTAT_ESPANTAT = {
   PARPELLEJANT: "PARPELLEJANT",
 };
 
+// Comptador compartit dels fantasmes menjats amb la mateixa píndola (RF-20).
+let fantasmesMenjatsPindola = 0;
+
+// Camí més curt fins a l'entrada de la casa (casella just a sobre de la porta), per a TORNANT_A_CASA (RF-21).
+let camiCasa = { mapa: null, entrada: null, distancies: null };
+
+function calcularCamiCasa(mapa) {
+  let entrada = null;
+  for (let fila = 0; fila < mapa.length && !entrada; fila += 1) {
+    const columna = mapa[fila].indexOf("-");
+    if (columna !== -1) {
+      entrada = { fila: fila - 1, columna };
+    }
+  }
+  const distancies = mapa.map((fila) => fila.map(() => Infinity));
+  if (entrada) {
+    const cua = [entrada];
+    distancies[entrada.fila][entrada.columna] = 0;
+    while (cua.length > 0) {
+      const actual = cua.shift();
+      for (const nom of ORDRE_DIRECCIONS) {
+        const dir = DIRECCIONS[nom];
+        const nf = actual.fila + dir.fila;
+        const nc = actual.columna + dir.columna;
+        if (nf < 0 || nf >= mapa.length || nc < 0 || nc >= mapa[0].length) continue;
+        if (mapa[nf][nc] === "#" || mapa[nf][nc] === "-") continue;
+        if (distancies[nf][nc] !== Infinity) continue;
+        distancies[nf][nc] = distancies[actual.fila][actual.columna] + 1;
+        cua.push({ fila: nf, columna: nc });
+      }
+    }
+  }
+  camiCasa = { mapa, entrada, distancies };
+}
+
 function centreCasella(fila, columna) {
   return {
     x: columna * MIDA_CASELLA + MIDA_CASELLA / 2,
@@ -86,10 +121,18 @@ export function reiniciarFantasmes(fantasmes) {
     fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
     fantasma.comptadorMenjats = 0;
   }
+  fantasmesMenjatsPindola = 0;
 }
 
 export function espantarFantasmes(fantasmes, durada, invertir = true) {
+  fantasmesMenjatsPindola = 0;
   for (const fantasma of fantasmes) {
+    if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) {
+      // ESPANTAT --> ESPANTAT: una altra píndola reinicia el temps (diagrama 3.1).
+      fantasma.tempsEspantatRestant = durada;
+      fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
+      continue;
+    }
     if (fantasma.estat !== ESTAT_FANTASMA.DISPERSIO && fantasma.estat !== ESTAT_FANTASMA.PERSECUCIO) {
       continue;
     }
@@ -164,6 +207,19 @@ function escollirDireccio(mapa, fantasma, objectiu) {
   if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) {
     return opcions[Math.floor(Math.random() * opcions.length)];
   }
+  if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA && camiCasa.distancies) {
+    let millorCami = opcions[0];
+    let millorDistCami = Infinity;
+    for (const nom of opcions) {
+      const dir = DIRECCIONS[nom];
+      const d = camiCasa.distancies[fantasma.fila + dir.fila]?.[fantasma.columna + dir.columna] ?? Infinity;
+      if (d < millorDistCami) {
+        millorDistCami = d;
+        millorCami = nom;
+      }
+    }
+    return millorCami;
+  }
   if (opcions.length > 1 && fantasma.direccio) {
     const senseEnrere = opcions.filter((nom) => nom !== OPOSADA[fantasma.direccio]);
     if (senseEnrere.length > 0) {
@@ -190,7 +246,7 @@ function objectiuFantasma(fantasma, modeGlobal, jugador) {
     return { fila: jugador.fila, columna: jugador.columna };
   }
   if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA) {
-    return { fila: fantasma.filaInicial, columna: fantasma.columnaInicial };
+    return camiCasa.entrada || { fila: fantasma.filaInicial, columna: fantasma.columnaInicial };
   }
   return fantasma.cantonada;
 }
@@ -209,6 +265,9 @@ export function actualitzarModeGlobal(modeGlobal, tempsMode, config) {
 }
 
 export function moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, config) {
+  if (camiCasa.mapa !== mapa) {
+    calcularCamiCasa(mapa);
+  }
   for (const fantasma of fantasmes) {
     if (fantasma.estat === ESTAT_FANTASMA.A_CASA) {
       fantasma.tempsSortidaRestant -= delta;
@@ -228,9 +287,14 @@ export function moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, conf
       fantasma.direccio = escollirDireccio(mapa, fantasma, objectiu);
     }
 
-    if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA && fantasma.fila === fantasma.filaInicial && fantasma.columna === fantasma.columnaInicial) {
+    const entrada = camiCasa.entrada;
+    if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA && entrada && fantasma.fila === entrada.fila && fantasma.columna === entrada.columna) {
+      // Arribada a la casa: entra a la seva posició inicial i torna a sortir (RF-21).
       fantasma.estat = ESTAT_FANTASMA.A_CASA;
       fantasma.tempsSortidaRestant = 0;
+      fantasma.fila = fantasma.filaInicial;
+      fantasma.columna = fantasma.columnaInicial;
+      centrar(fantasma);
       continue;
     }
 
@@ -323,14 +387,16 @@ export function menjarFantasma(fantasma) {
   if (fantasma.estat !== ESTAT_FANTASMA.ESPANTAT) {
     return 0;
   }
-  fantasma.comptadorMenjats += 1;
+  fantasmesMenjatsPindola += 1;
+  fantasma.comptadorMenjats = fantasmesMenjatsPindola;
   fantasma.estat = ESTAT_FANTASMA.TORNANT_A_CASA;
   fantasma.tempsEspantatRestant = 0;
-  return 200 * Math.pow(2, fantasma.comptadorMenjats - 1);
+  return 200 * Math.pow(2, Math.min(fantasmesMenjatsPindola, 4) - 1);
 }
 
 export function reiniciarComptadorMenjats(fantasmes) {
   for (const fantasma of fantasmes) {
     fantasma.comptadorMenjats = 0;
   }
+  fantasmesMenjatsPindola = 0;
 }
