@@ -16,7 +16,7 @@ Objectiu: una partida jugable d'un sol laberint amb 2 fantasmes (estats `A_CASA`
 
 **Frontend**
 - [x] Tasca 1.5: Completar `index.html` i `estil.css` amb la maqueta de l'esbós: capçalera (punts i vides), canvas i panell lateral amb els controls i el botó `Començar`. (RF-06, RF-07, RNF-02)
-- [ ] Tasca 1.6: Crear `api.js` (peticions a `/api/laberint` i `/api/config`) i `laberint.js`, que dibuixa al canvas les parets, els punts i la porta de la casa. (RF-06)
+- [x] Tasca 1.6: Crear `api.js` (peticions a `/api/laberint` i `/api/config`) i `laberint.js`, que dibuixa al canvas les parets, els punts i la porta de la casa. (RF-06)
 - [ ] Tasca 1.7: Crear `joc.js` amb l'estat de la partida (`PREPARADA`, `EN_CURS`, `GAME_OVER`, `VICTORIA`), el bucle amb `requestAnimationFrame` i delta de temps, i l'inici amb el botó `Començar`. (RF-07, RNF-01)
 - [ ] Tasca 1.8: Crear `jugador.js` amb el moviment per fletxes, la direcció pendent i l'aturada a les parets i a la porta. Verificar GS-07. (RF-08, RF-09)
 - [ ] Tasca 1.9: Menjar punts i actualitzar la capçalera des de `hud.js`. Verificar GS-08. (RF-10, RF-06)
