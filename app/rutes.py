@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, render_template
+from flask import Blueprint, jsonify, render_template, request
 
 from .config_joc import obtenir_config
 from .laberint import LABERINT_NIVELL_1, validar_laberint
@@ -29,4 +29,14 @@ def obtenir_laberint():
 
 @bp.get("/api/config")
 def obtenir_config_joc():
-    return jsonify(obtenir_config())
+    nivell_param = request.args.get("nivell")
+    if nivell_param is None:
+        nivell = 1
+    else:
+        try:
+            nivell = int(nivell_param)
+        except ValueError:
+            return jsonify({"error": "El nivell ha de ser un enter més gran o igual que 1"}), 400
+        if nivell < 1:
+            return jsonify({"error": "El nivell ha de ser un enter més gran o igual que 1"}), 400
+    return jsonify(obtenir_config(nivell))
