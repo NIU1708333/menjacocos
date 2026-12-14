@@ -67,6 +67,7 @@ export function crearFantasmes(posicions, velocitat) {
       tempsEspantatRestant: 0,
       subestatEspantat: SUBESTAT_ESPANTAT.BLAU,
       parpelleig: 0,
+      comptadorMenjats: 0,
     };
   });
 }
@@ -83,6 +84,7 @@ export function reiniciarFantasmes(fantasmes) {
     fantasma.tempsSortidaRestant = fantasma.tempsSortida;
     fantasma.tempsEspantatRestant = 0;
     fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
+    fantasma.comptadorMenjats = 0;
   }
 }
 
@@ -95,6 +97,7 @@ export function espantarFantasmes(fantasmes, durada, invertir = true) {
     fantasma.tempsEspantatRestant = durada;
     fantasma.subestatEspantat = SUBESTAT_ESPANTAT.BLAU;
     fantasma.parpelleig = 0;
+    fantasma.comptadorMenjats = 0;
     if (invertir) {
       fantasma.direccio = OPOSADA[fantasma.direccio] || fantasma.direccio;
     }
@@ -186,6 +189,9 @@ function objectiuFantasma(fantasma, modeGlobal, jugador) {
   if (fantasma.estat === ESTAT_FANTASMA.PERSECUCIO) {
     return { fila: jugador.fila, columna: jugador.columna };
   }
+  if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA) {
+    return { fila: fantasma.filaInicial, columna: fantasma.columnaInicial };
+  }
   return fantasma.cantonada;
 }
 
@@ -222,11 +228,19 @@ export function moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, conf
       fantasma.direccio = escollirDireccio(mapa, fantasma, objectiu);
     }
 
+    if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA && fantasma.fila === fantasma.filaInicial && fantasma.columna === fantasma.columnaInicial) {
+      fantasma.estat = ESTAT_FANTASMA.A_CASA;
+      fantasma.tempsSortidaRestant = 0;
+      continue;
+    }
+
     const dir = DIRECCIONS[fantasma.direccio];
     if (!dir) {
       continue;
     }
-    const factorVelocitat = fantasma.estat === ESTAT_FANTASMA.ESPANTAT ? 0.5 : 1;
+    let factorVelocitat = 1;
+    if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) factorVelocitat = 0.5;
+    if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA) factorVelocitat = 2;
     const pas = fantasma.velocitatBase * factorVelocitat * MIDA_CASELLA * delta;
     fantasma.x += dir.columna * pas;
     fantasma.y += dir.fila * pas;
@@ -302,5 +316,21 @@ export function dibuixarFantasmes(ctx, fantasmes) {
     }
     dibuixarCosFantasma(ctx, fantasma, fantasma.color);
     dibuixarUlls(ctx, fantasma);
+  }
+}
+
+export function menjarFantasma(fantasma) {
+  if (fantasma.estat !== ESTAT_FANTASMA.ESPANTAT) {
+    return 0;
+  }
+  fantasma.comptadorMenjats += 1;
+  fantasma.estat = ESTAT_FANTASMA.TORNANT_A_CASA;
+  fantasma.tempsEspantatRestant = 0;
+  return 200 * Math.pow(2, fantasma.comptadorMenjats - 1);
+}
+
+export function reiniciarComptadorMenjats(fantasmes) {
+  for (const fantasma of fantasmes) {
+    fantasma.comptadorMenjats = 0;
   }
 }
