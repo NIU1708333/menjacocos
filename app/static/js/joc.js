@@ -7,10 +7,13 @@ import { ESTAT_FANTASMA, actualitzarModeGlobal, actualitzarTempsEspantat, crearF
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
 const botoComencar = document.getElementById("btn-comencar");
+const botoPausa = document.getElementById("btn-pausa");
+const botoReiniciar = document.getElementById("btn-reiniciar");
 
 const estatPartida = {
   PREPARADA: "PREPARADA",
   EN_CURS: "EN_CURS",
+  PAUSA: "PAUSA",
   NIVELL_SUPERAT: "NIVELL_SUPERAT",
   GAME_OVER: "GAME_OVER",
   VICTORIA: "VICTORIA",
@@ -29,6 +32,7 @@ let modeGlobal = "DISPERSIO";
 let tempsMode = 0;
 let posicioInicialJugador = { fila: 1, columna: 1 };
 let tempsNivellSuperat = 0;
+let estatAbansPausa = estatPartida.EN_CURS;
 
 function trobarJugador(mapaActual) {
   for (let fila = 0; fila < mapaActual.length; fila += 1) {
@@ -108,7 +112,9 @@ function dibuixar() {
   if (jugador) {
     dibuixarJugador(ctx, jugador);
   }
-  if (estat === estatPartida.GAME_OVER) {
+  if (estat === estatPartida.PAUSA) {
+    dibuixarMissatge("PAUSA");
+  } else if (estat === estatPartida.GAME_OVER) {
     dibuixarMissatge("GAME OVER");
   } else if (estat === estatPartida.VICTORIA) {
     dibuixarMissatge("HAS GUANYAT!");
@@ -136,6 +142,9 @@ async function passarNivell() {
 }
 
 function actualitzar(delta) {
+  if (estat === estatPartida.PAUSA) {
+    return;
+  }
   if (estat === estatPartida.NIVELL_SUPERAT) {
     tempsNivellSuperat += delta;
     if (tempsNivellSuperat >= 2) {
@@ -201,7 +210,28 @@ async function iniciar() {
   });
 }
 
+function alternarPausa() {
+  if (estat === estatPartida.EN_CURS) {
+    estatAbansPausa = estatPartida.EN_CURS;
+    estat = estatPartida.PAUSA;
+  } else if (estat === estatPartida.PAUSA) {
+    estat = estatAbansPausa;
+  }
+}
+
+function reiniciarPartida() {
+  nivell = 1;
+  punts = 0;
+  vides = 3;
+  estat = estatPartida.PREPARADA;
+  iniciarNivell(true);
+}
+
 document.addEventListener("keydown", (event) => {
+  if (event.key === "p" || event.key === "P") {
+    alternarPausa();
+    return;
+  }
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
     event.preventDefault();
     if (jugador && estat === estatPartida.EN_CURS) {
@@ -215,5 +245,8 @@ botoComencar.addEventListener("click", () => {
     estat = estatPartida.EN_CURS;
   }
 });
+
+botoPausa.addEventListener("click", alternarPausa);
+botoReiniciar.addEventListener("click", reiniciarPartida);
 
 iniciar();
