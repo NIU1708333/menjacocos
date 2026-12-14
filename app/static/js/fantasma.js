@@ -204,7 +204,7 @@ function escollirDireccio(mapa, fantasma, objectiu) {
   if (opcions.length === 0) {
     return fantasma.direccio;
   }
-  if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT) {
+  if (fantasma.estat === ESTAT_FANTASMA.ESPANTAT || objectiu === null) {
     return opcions[Math.floor(Math.random() * opcions.length)];
   }
   if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA && camiCasa.distancies) {
@@ -242,13 +242,39 @@ function escollirDireccio(mapa, fantasma, objectiu) {
 }
 
 function objectiuFantasma(fantasma, modeGlobal, jugador) {
-  if (fantasma.estat === ESTAT_FANTASMA.PERSECUCIO) {
-    return { fila: jugador.fila, columna: jugador.columna };
-  }
   if (fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA) {
     return camiCasa.entrada || { fila: fantasma.filaInicial, columna: fantasma.columnaInicial };
   }
-  return fantasma.cantonada;
+  if (fantasma.estat === ESTAT_FANTASMA.DISPERSIO || fantasma.estat === ESTAT_FANTASMA.A_CASA) {
+    return fantasma.cantonada;
+  }
+  if (fantasma.estat !== ESTAT_FANTASMA.PERSECUCIO) {
+    return fantasma.cantonada;
+  }
+
+  const posicioJugador = { fila: jugador.fila, columna: jugador.columna };
+  if (fantasma.nom === "vermell") {
+    return posicioJugador;
+  }
+  if (fantasma.nom === "rosa") {
+    const direccio = jugador.direccio;
+    const desplaçaments = {
+      ArrowUp: { fila: -4, columna: 0 },
+      ArrowDown: { fila: 4, columna: 0 },
+      ArrowLeft: { fila: 0, columna: -4 },
+      ArrowRight: { fila: 0, columna: 4 },
+    };
+    const desplaçament = direccio ? desplaçaments[direccio] : { fila: 0, columna: 0 };
+    return { fila: jugador.fila + desplaçament.fila, columna: jugador.columna + desplaçament.columna };
+  }
+  if (fantasma.nom === "blau") {
+    return null;
+  }
+  if (fantasma.nom === "taronja") {
+    const distanciaA = Math.abs(jugador.fila - fantasma.fila) + Math.abs(jugador.columna - fantasma.columna);
+    return distanciaA > 8 ? posicioJugador : fantasma.cantonada;
+  }
+  return posicioJugador;
 }
 
 export function actualitzarModeGlobal(modeGlobal, tempsMode, config) {
