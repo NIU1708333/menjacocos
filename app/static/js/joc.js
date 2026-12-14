@@ -1,12 +1,11 @@
 import { obtenirConfig, obtenirLaberint } from "./api.js";
+import { actualitzarHud } from "./hud.js";
 import { MIDA_CASELLA, comptarPunts, crearMapa, dibuixarLaberint } from "./laberint.js";
 import { crearJugador, dibuixarJugador, establirDireccio, moureJugador } from "./jugador.js";
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
 const botoComencar = document.getElementById("btn-comencar");
-const textPunts = document.getElementById("punts");
-const textVides = document.getElementById("vides");
 
 const estatPartida = {
   PREPARADA: "PREPARADA",
@@ -35,9 +34,16 @@ function trobarJugador(mapaActual) {
   return { fila: 1, columna: 1 };
 }
 
-function actualitzarCapcalera() {
-  textPunts.textContent = `PUNTS: ${punts}`;
-  textVides.textContent = `VIDES: ${vides}`;
+function menjarPunt() {
+  const casella = mapa[jugador.fila][jugador.columna];
+  if (casella === ".") {
+    mapa[jugador.fila][jugador.columna] = " ";
+    punts += config.punts_punt;
+    actualitzarHud(punts, vides);
+    if (comptarPunts(mapa) === 0) {
+      estat = estatPartida.VICTORIA;
+    }
+  }
 }
 
 function dibuixar() {
@@ -69,6 +75,7 @@ function actualitzar(delta) {
     return;
   }
   moureJugador(jugador, mapa, delta);
+  menjarPunt();
 }
 
 function bucle(temps) {
@@ -91,7 +98,7 @@ async function iniciar() {
   vides = config.vides_inicials;
   estat = estatPartida.PREPARADA;
   comptarPunts(mapa);
-  actualitzarCapcalera();
+  actualitzarHud(punts, vides);
   dibuixar();
   requestAnimationFrame((temps) => {
     ultimTemps = temps;
