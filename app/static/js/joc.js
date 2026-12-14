@@ -2,6 +2,7 @@ import { obtenirConfig, obtenirLaberint } from "./api.js";
 import { actualitzarHud } from "./hud.js";
 import { MIDA_CASELLA, comptarPunts, crearMapa, dibuixarLaberint } from "./laberint.js";
 import { crearJugador, dibuixarJugador, establirDireccio, moureJugador } from "./jugador.js";
+import { actualitzarModeGlobal, crearFantasmes, dibuixarFantasmes, moureFantasmes, sincronitzarModeFantasmes, trobarPosicionsFantasmes } from "./fantasma.js";
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
@@ -21,6 +22,9 @@ let punts = 0;
 let vides = 3;
 let ultimTemps = 0;
 let jugador = null;
+let fantasmes = [];
+let modeGlobal = "DISPERSIO";
+let tempsMode = 0;
 
 function trobarJugador(mapaActual) {
   for (let fila = 0; fila < mapaActual.length; fila += 1) {
@@ -51,6 +55,7 @@ function dibuixar() {
     return;
   }
   dibuixarLaberint(ctx, mapa);
+  dibuixarFantasmes(ctx, fantasmes);
   if (jugador) {
     dibuixarJugador(ctx, jugador);
   }
@@ -76,10 +81,20 @@ function actualitzar(delta) {
   }
   moureJugador(jugador, mapa, delta);
   menjarPunt();
+  tempsMode += delta;
+  const canvi = actualitzarModeGlobal(modeGlobal, tempsMode, config);
+  if (canvi.canviat) {
+    modeGlobal = canvi.modeGlobal;
+    tempsMode = canvi.tempsMode;
+    sincronitzarModeFantasmes(fantasmes, modeGlobal);
+  } else {
+    tempsMode = canvi.tempsMode;
+  }
+  moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, config);
 }
 
 function bucle(temps) {
-  const delta = (temps - ultimTemps) / 1000;
+  const delta = Math.min((temps - ultimTemps) / 1000, 0.05);
   ultimTemps = temps;
   actualitzar(delta);
   dibuixar();
@@ -93,7 +108,11 @@ async function iniciar() {
   canvas.width = dadesLaberint.amplada * MIDA_CASELLA;
   canvas.height = dadesLaberint.alcada * MIDA_CASELLA;
   const posicio = trobarJugador(mapa);
+  const posicionsFantasmes = trobarPosicionsFantasmes(mapa);
   jugador = crearJugador(posicio.fila, posicio.columna, config.velocitat_jugador);
+  fantasmes = crearFantasmes(posicionsFantasmes, config.velocitat_fantasma);
+  modeGlobal = "DISPERSIO";
+  tempsMode = 0;
   punts = 0;
   vides = config.vides_inicials;
   estat = estatPartida.PREPARADA;
