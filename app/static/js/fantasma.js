@@ -61,6 +61,19 @@ export function crearFantasmes(posicions, velocitat) {
   });
 }
 
+export function reiniciarFantasmes(fantasmes) {
+  for (const fantasma of fantasmes) {
+    const centre = centreCasella(fantasma.filaInicial, fantasma.columnaInicial);
+    fantasma.fila = fantasma.filaInicial;
+    fantasma.columna = fantasma.columnaInicial;
+    fantasma.x = centre.x;
+    fantasma.y = centre.y;
+    fantasma.direccio = "esquerra";
+    fantasma.estat = ESTAT_FANTASMA.A_CASA;
+    fantasma.tempsSortidaRestant = fantasma.tempsSortida;
+  }
+}
+
 function esBlocada(mapa, fila, columna, potUsarPorta) {
   if (fila < 0 || fila >= mapa.length || columna < 0 || columna >= mapa[0].length) {
     return true;

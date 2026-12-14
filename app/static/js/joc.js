@@ -2,7 +2,7 @@ import { obtenirConfig, obtenirLaberint } from "./api.js";
 import { actualitzarHud } from "./hud.js";
 import { MIDA_CASELLA, comptarPunts, crearMapa, dibuixarLaberint } from "./laberint.js";
 import { crearJugador, dibuixarJugador, establirDireccio, moureJugador } from "./jugador.js";
-import { actualitzarModeGlobal, crearFantasmes, dibuixarFantasmes, moureFantasmes, sincronitzarModeFantasmes, trobarPosicionsFantasmes } from "./fantasma.js";
+import { ESTAT_FANTASMA, actualitzarModeGlobal, crearFantasmes, dibuixarFantasmes, moureFantasmes, reiniciarFantasmes, sincronitzarModeFantasmes, trobarPosicionsFantasmes } from "./fantasma.js";
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
@@ -25,6 +25,7 @@ let jugador = null;
 let fantasmes = [];
 let modeGlobal = "DISPERSIO";
 let tempsMode = 0;
+let posicioInicialJugador = { fila: 1, columna: 1 };
 
 function trobarJugador(mapaActual) {
   for (let fila = 0; fila < mapaActual.length; fila += 1) {
@@ -46,6 +47,36 @@ function menjarPunt() {
     actualitzarHud(punts, vides);
     if (comptarPunts(mapa) === 0) {
       estat = estatPartida.VICTORIA;
+    }
+  }
+}
+
+function reiniciarPosicions() {
+  jugador.fila = posicioInicialJugador.fila;
+  jugador.columna = posicioInicialJugador.columna;
+  jugador.x = jugador.columna * MIDA_CASELLA + MIDA_CASELLA / 2;
+  jugador.y = jugador.fila * MIDA_CASELLA + MIDA_CASELLA / 2;
+  jugador.direccio = null;
+  jugador.direccioSeguent = null;
+  reiniciarFantasmes(fantasmes);
+  modeGlobal = "DISPERSIO";
+  tempsMode = 0;
+}
+
+function comprovarCollisions() {
+  for (const fantasma of fantasmes) {
+    if (fantasma.estat === ESTAT_FANTASMA.A_CASA || fantasma.estat === ESTAT_FANTASMA.TORNANT_A_CASA) {
+      continue;
+    }
+    if (fantasma.fila === jugador.fila && fantasma.columna === jugador.columna) {
+      vides -= 1;
+      actualitzarHud(punts, vides);
+      if (vides <= 0) {
+        estat = estatPartida.GAME_OVER;
+      } else {
+        reiniciarPosicions();
+      }
+      return;
     }
   }
 }
@@ -91,6 +122,7 @@ function actualitzar(delta) {
     tempsMode = canvi.tempsMode;
   }
   moureFantasmes(fantasmes, mapa, delta, modeGlobal, jugador, config);
+  comprovarCollisions();
 }
 
 function bucle(temps) {
@@ -108,6 +140,7 @@ async function iniciar() {
   canvas.width = dadesLaberint.amplada * MIDA_CASELLA;
   canvas.height = dadesLaberint.alcada * MIDA_CASELLA;
   const posicio = trobarJugador(mapa);
+  posicioInicialJugador = { fila: posicio.fila, columna: posicio.columna };
   const posicionsFantasmes = trobarPosicionsFantasmes(mapa);
   jugador = crearJugador(posicio.fila, posicio.columna, config.velocitat_jugador);
   fantasmes = crearFantasmes(posicionsFantasmes, config.velocitat_fantasma);
